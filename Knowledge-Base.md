@@ -1,39 +1,56 @@
 ## put
-Create or update a knowledge entry. Upserts by `type+project+category+title` to avoid duplicates.
+
+Create or update knowledge entries (batch). Upserts by `type+project+category+title`.
 
 ```
-put(type, project, title, content?, category?, metadata?, tags?)
+put(entries[])
 ```
 
-- **type** — Entry type: `decision`, `fact`, `note`, `relation`, etc.
-- **project** — Project name (auto-derived from `git rev-parse --show-toplevel`)
-- **title** — Summary (for decisions) or key (for facts)
-- **content** — Body text, rationale, implementation details
-- **category** — Grouping within a project
-- **metadata** — JSON string of additional attributes
-- **tags** — Array of string tags
+Each entry: `{type, project, title, content?, notes?, category?, tags?, metadata?}`
+
+- **type** — `decision`, `fact`, `note`, `relation`
+- **project** — project name (upsert key component)
+- **title** — concise, searchable (upsert key component)
+- **content** — body text, ≤500 chars
+- **notes** — unlimited narrative; shown only with `verbose=true`
+- **category** — grouping within a project (upsert key component)
+- **tags** — string array
+- **metadata** — key-value map
 
 ## get
-Retrieve entries. By ID returns full content; with filters returns summaries (to save tokens).
+
+Retrieve entries by ID or filters. Returns summaries by default.
 
 ```
-get(id?, type?, project?, category?, query?, tags?, limit?)
+get(ids?[], type?, projects?[], category?, query?, tags?[], limit?, verbose?)
 ```
 
-- **id** — Document ID for full detail
-- **type** / **project** / **category** — Filters
-- **query** — Full-text search within filters
-- **tags** — All tags must match
-- **limit** — Max results (default 50, max 500)
+Modes:
+- **ids=[]** — batch fetch full documents by ID (omits misses)
+- **Filters** — list summaries matching type/projects/category/query/tags
+
+- **projects** — array of project names to filter
+- **limit** — default 10, max 500
+- **verbose** — include notes (default false)
 
 ## search
-Full-text search across all documents. Returns summaries only.
+
+Full-text search (FTS5) across all documents. Returns summaries.
 
 ```
-search(query, type?, project?, limit?)
+search(query?, queries?[], type?, projects?[], limit?)
 ```
+
+Modes:
+- **query** — single search string
+- **queries=[]** — batch search; response is positional `[[...], [...]]`
+
+- **projects** — array of project names to filter
+- **type** — filter by entry type
+- **limit** — per query, default 10, max 500
 
 ## delete
+
 Remove a document by ID.
 
 ```
@@ -41,15 +58,23 @@ delete(id)
 ```
 
 ## export
+
 Export knowledge base to markdown.
 
 ```
-export(project?, type?)
+export(projects?[], type?)
 ```
 
+- **projects** — filter to specific projects; omit for all
+- **type** — filter by entry type
+
 ## import
-Import knowledge entries from JSON file content.
+
+Import knowledge entries from JSON.
 
 ```
 import(content, project?)
 ```
+
+- **content** — JSON string of documents
+- **project** — default project for entries without one
