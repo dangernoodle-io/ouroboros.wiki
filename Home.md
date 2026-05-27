@@ -2,23 +2,30 @@ MCP server for persistent project knowledge base and backlog management. Stores 
 
 ## Tools
 
+MCP surface is intentionally narrow (4 tools); operator-style ops are CLI-only.
+
 ### Knowledge Base
 
 - [[Knowledge-Base#put]] — Create or update a document (upserts by type+project+category+title)
 - [[Knowledge-Base#get]] — Retrieve by ID (full content) or list with filters (summaries)
 - [[Knowledge-Base#search]] — Full-text search across all entries
-- [[Knowledge-Base#delete]] — Remove a document by ID
-- [[Knowledge-Base#export]] — Export KB to markdown (filters by project/type)
-- [[Knowledge-Base#import]] — Import knowledge entries from JSON
 
 ### Backlog
 
-- [[Backlog#project]] — Create projects or list all (auto-derives prefix from name)
 - [[Backlog#item]] — Manage backlog items (create, get, update, list by status/priority)
-- [[Backlog#plan]] — Create implementation plans, link to projects/items
-- [[Backlog#config]] — Key-value settings storage
+
+### CLI-only operations
+
+Use `ouroboros <cmd> --help` for full usage.
+
+- `ouroboros project` — create/get/list/rename/delete projects
+- `ouroboros plan` — create/get/list/update implementation plans
+- `ouroboros config` — get/set/list configuration
+- `ouroboros kb delete` — remove a KB document by ID
+- `ouroboros export` — export KB to markdown
+- `ouroboros import` — import documents from JSON
 
 ## Reference
 
-- [[Configuration]] — Environment variables and database path
-- [[CLI]] — Direct database query subcommand
+- [[Configuration]] — Environment variables, bootstrap.json, and database path
+- [[CLI]] — CLI subcommands reference

@@ -22,59 +22,54 @@ Each entry: `{type, project, title, content?, notes?, category?, tags?, metadata
 Retrieve entries by ID or filters. Returns summaries by default.
 
 ```
-get(ids?[], type?, projects?[], category?, query?, tags?[], limit?, verbose?)
+get(ids?[], types?[], projects?[], categories?[], query?, tags?[], limit?, verbose?)
 ```
 
 Modes:
 - **ids=[]** — batch fetch full documents by ID (omits misses)
-- **Filters** — list summaries matching type/projects/category/query/tags
+- **Filters** — list summaries matching types/projects/categories/query/tags
 
+- **types** — array of entry types to filter (e.g., `["decision", "fact"]`)
+- **categories** — array of categories to filter (e.g., `["arch", "ops"]`)
 - **projects** — array of project names to filter
 - **limit** — default 10, max 500
 - **verbose** — include notes (default false)
+
+Summary responses use date-only `updated_at` (`YYYY-MM-DD`). Fields `project_id` and `component` are omitted when empty.
+
+Example — list architecture decisions:
+```json
+{
+  "types": ["decision"],
+  "categories": ["arch"],
+  "projects": ["ouroboros"]
+}
+```
 
 ## search
 
 Full-text search (FTS5) across all documents. Returns summaries.
 
 ```
-search(query?, queries?[], type?, projects?[], limit?)
+search(query?, queries?[], types?[], projects?[], categories?[], limit?)
 ```
 
 Modes:
 - **query** — single search string
 - **queries=[]** — batch search; response is positional `[[...], [...]]`
 
+- **types** — array of entry types to filter
+- **categories** — array of categories to filter
 - **projects** — array of project names to filter
-- **type** — filter by entry type
 - **limit** — per query, default 10, max 500
 
-## delete
-
-Remove a document by ID.
-
-```
-delete(id)
-```
-
-## export
-
-Export knowledge base to markdown.
-
-```
-export(projects?[], type?)
+Example — search for decisions in a specific category:
+```json
+{
+  "query": "database schema",
+  "types": ["decision"],
+  "categories": ["arch"]
+}
 ```
 
-- **projects** — filter to specific projects; omit for all
-- **type** — filter by entry type
-
-## import
-
-Import knowledge entries from JSON.
-
-```
-import(content, project?)
-```
-
-- **content** — JSON string of documents
-- **project** — default project for entries without one
+> **Note:** `delete`, `export`, and `import` are CLI-only operations. See [[CLI]] for usage.

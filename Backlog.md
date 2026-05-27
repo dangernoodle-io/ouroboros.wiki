@@ -1,14 +1,3 @@
-## project
-
-Create a project or list all. Projects have auto-derived prefixes (e.g., `acme-corp` → `AC`).
-
-```
-project(name?)
-```
-
-- No args: list all projects
-- **name** — create new project with this name
-
 ## item
 
 Manage backlog items. Mode is auto-detected from inputs.
@@ -35,35 +24,4 @@ Update entry fields: `{id, priority?, title?, description?, notes?, status?, com
 
 Item IDs: auto-generated as `<project-prefix>-<seq>` (e.g., `AC-1`, `AC-2`)
 
-## plan
-
-Manage implementation plans. Mode is auto-detected from inputs.
-
-```
-plan(ids?[], entries?[], projects?[], status?)
-```
-
-Modes:
-- **ids=[]** — batch fetch full plans by ID
-- **entries=[{...}]** — batch create/update; `id` present = update, absent = create
-- **Filters** — list all plans
-
-Create entry fields: `{title, content?, project?, item_id?}`
-Update entry fields: `{id, title?, content?, status?}`
-
-- **status** — `draft` → `active` → `complete` (default `draft`)
-- **projects** — array of project names to filter
-- **project** (in entry) — link to a project
-- **item_id** (in entry) — link to a backlog item
-
-## config
-
-Get or set configuration.
-
-```
-config(key?, value?)
-```
-
-- No args: list all config
-- **key only** — get one config value
-- **key + value** — set a value
+> **Note:** Project, plan, and config management are CLI-only. See [[CLI]] for `ouroboros project`, `ouroboros plan`, and `ouroboros config` usage.
