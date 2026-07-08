@@ -11,12 +11,12 @@ ouroboros query [--project <name>] [--type <type>] [--search <query>] [--limit N
 - **--search** — full-text search query
 - **--limit** — max results (default 10)
 
-## items
+## backlog
 
 List backlog items for hook integration.
 
 ```bash
-ouroboros items [--project <name>] [--status <status>]
+ouroboros backlog [--project <name>] [--status <status>]
 ```
 
 - **--project** — project name filter

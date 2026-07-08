@@ -1,9 +1,9 @@
-## put
+## kb
 
 Create or update knowledge entries (batch). Upserts by `type+project+category+title`.
 
 ```
-put(entries[])
+kb(entries[])
 ```
 
 Each entry: `{type, project, title, content?, notes?, category?, tags?, metadata?}`
@@ -19,10 +19,10 @@ Each entry: `{type, project, title, content?, notes?, category?, tags?, metadata
 
 ## get
 
-Retrieve entries by ID or filters. Returns summaries by default.
+Retrieve entries by ID or filters. Returns summaries by default. **Requires `domain: "kb"`**.
 
 ```
-get(ids?[], types?[], projects?[], categories?[], query?, tags?[], limit?, verbose?)
+get(domain, ids?[], types?[], projects?[], categories?[], query?, tags?[], limit?, verbose?)
 ```
 
 Modes:
@@ -40,6 +40,7 @@ Summary responses use date-only `updated_at` (`YYYY-MM-DD`). Fields `project_id`
 Example — list architecture decisions:
 ```json
 {
+  "domain": "kb",
   "types": ["decision"],
   "categories": ["arch"],
   "projects": ["ouroboros"]
@@ -48,10 +49,10 @@ Example — list architecture decisions:
 
 ## search
 
-Full-text search (FTS5) across all documents. Returns summaries.
+Full-text search (FTS5) across all documents. Returns summaries. **Requires `domain: "kb"`**.
 
 ```
-search(query?, queries?[], types?[], projects?[], categories?[], limit?)
+search(domain, query?, queries?[], types?[], projects?[], categories?[], limit?)
 ```
 
 Modes:
@@ -66,6 +67,7 @@ Modes:
 Example — search for decisions in a specific category:
 ```json
 {
+  "domain": "kb",
   "query": "database schema",
   "types": ["decision"],
   "categories": ["arch"]

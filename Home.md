@@ -6,13 +6,17 @@ MCP surface is intentionally narrow (4 tools); operator-style ops are CLI-only.
 
 ### Knowledge Base
 
-- [[Knowledge-Base#put]] — Create or update a document (upserts by type+project+category+title)
-- [[Knowledge-Base#get]] — Retrieve by ID (full content) or list with filters (summaries)
-- [[Knowledge-Base#search]] — Full-text search across all entries
+- [[Knowledge-Base#kb]] — Create or update a KB document (write; upserts by type+project+category+title)
+
+### Reads (shared, require an explicit `domain`)
+
+- [[Knowledge-Base#get]] — Retrieve by ID or list with filters (`domain: kb|backlog`)
+- [[Knowledge-Base#search]] — Full-text search (`domain: kb|backlog`)
 
 ### Backlog
 
-- [[Backlog#item]] — Manage backlog items (create, get, update, list by status/priority)
+- [[Backlog#backlog]] — Create, update, or delete backlog items (write)
+- Read/search backlog items via `get`/`search` with `domain: backlog`
 
 ### CLI-only operations
 
