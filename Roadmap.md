@@ -1,14 +1,14 @@
 ## roadmap
 
-Mutate per-project roadmap (singleton). Roadmaps organize work across four sections: now (active), next (planned), parked (blocked or deferred), and done (completed). Reads via `get`/`search` with `domain: roadmap`; writes via the `roadmap` tool.
+Mutate per-project roadmap (singleton). Roadmaps organize work into six sections: now (active), next (planned), deferred, parked (blocked), dropped, and done (completed). Each item carries two single-valued grouping axes — **component** (structural) and **epic** (optional; an epic IS a backlog item, per the `EPIC:` title convention) — plus an optional sort **position** within its section. Reads via `get`/`search` with `domain: roadmap`; writes via the `roadmap` tool.
 
 ```
-roadmap(op, project, section?, to?, id?, title?, body?, component?, why?, resume_trigger?, kb?[], ticket?[], blocked_by?[])
+roadmap(op, project, section?, to?, id?, title?, body?, component?, epic?, why?, resume_trigger?, kb?[], ticket?[], blocked_by?[], position?)
 ```
 
 ### Operations
 
-- **op** (required) — `add`, `update`, `move`, `done`, or `remove`
+- **op** (required) — `add`, `update`, `move`, `reorder`, `done`, or `remove`
 - **project** (required) — project name (roadmap is a per-project singleton)
 
 ### Add
@@ -16,18 +16,22 @@ roadmap(op, project, section?, to?, id?, title?, body?, component?, why?, resume
 Create a new roadmap item in a section.
 
 ```
-roadmap(op="add", project, section, title, body?, component?, why?, resume_trigger?, kb?[], ticket?[], blocked_by?[])
+roadmap(op="add", project, section, title, body?, component?, epic?, why?, resume_trigger?, kb?[], ticket?[], blocked_by?[], position?)
 ```
 
-- **section** — `now`, `next`, `parked`, or `done`
+- **section** — `now`, `next`, `deferred`, `parked`, `dropped`, or `done`
 - **title** — item title (required)
 - **body** — item description
-- **component** — subproject/plugin tag
-- **why** — reason for parking (parked section only)
-- **resume_trigger** — condition to resume (parked section)
+- **component** — structural grouping tag, single-valued
+- **epic** — the id of the epic backlog item this item belongs to, single-valued (e.g. `"BB-707"`)
+- **why** — reason for parking (parked/deferred sections)
+- **resume_trigger** — condition to resume (parked/deferred sections)
 - **kb** — array of related KB doc IDs
 - **ticket** — array of ticket references (e.g., `["AC-1", "GH-42"]`)
 - **blocked_by** — array of cross-project blockers: `{project, ref, note?}` (e.g., `[{project: "breadboard", ref: "bb#523"}]`)
+- **position** — sort position within the section, ascending (unset/0 sorts by add order)
+
+Passing a list/array for `component` or `epic` is rejected — both axes are single-valued.
 
 Returns: `{id, section}`
 
@@ -36,28 +40,42 @@ Returns: `{id, section}`
 Update an item's fields (all optional; only changed fields need to be specified).
 
 ```
-roadmap(op="update", project, id, title?, body?, component?, why?, resume_trigger?, kb?[], ticket?[], blocked_by?[])
+roadmap(op="update", project, id, title?, body?, component?, epic?, why?, resume_trigger?, kb?[], ticket?[], blocked_by?[])
 ```
 
 - **id** — item ID (required)
-- **title**, **body**, **component** — fields to update
-- **why**, **resume_trigger** — parked item details
+- **title**, **body**, **component**, **epic** — fields to update (component/epic single-valued)
+- **why**, **resume_trigger** — parked/deferred item details
 - **kb**, **ticket**, **blocked_by** — replace existing arrays
 
 Returns: `{id}`
 
 ### Move
 
-Move an item to a different section.
+Move an item to a different section, optionally setting its position in the new section.
 
 ```
-roadmap(op="move", project, id, to)
+roadmap(op="move", project, id, to, position?)
 ```
 
 - **id** — item ID (required)
-- **to** — target section: `now`, `next`, `parked`, or `done` (required)
+- **to** — target section (required)
+- **position** — sort position in the target section
 
 Returns: `{id, section}`
+
+### Reorder
+
+Set an item's sort position within its current section.
+
+```
+roadmap(op="reorder", project, id, position)
+```
+
+- **id** — item ID (required)
+- **position** — sort position (required)
+
+Returns: `{id, position}`
 
 ### Done
 
@@ -88,19 +106,25 @@ Returns: `{id, removed: true}`
 Retrieve a roadmap by project. Returns structured JSON (default) or Markdown. **Requires `domain: "roadmap"`**.
 
 ```
-get(domain="roadmap", projects?[], format?, verbose?)
+get(domain="roadmap", projects?[], format?, by?, component?, epic?, verbose?)
 ```
 
 - **projects** — array with project name; `projects[0]` is required
 - **format** — `structured` (default, JSON) or `md` (Markdown render)
+- **by** — Markdown grouping axis: `component` (default) or `epic`; the other axis renders as an inline chip on each item (format=md only)
+- **component** — filter items to this component (both structured and md output)
+- **epic** — filter items to this epic backlog item id (both structured and md output); combines with `component` when both are set
 - **verbose** — include notes (default false)
 
-Example — fetch roadmap as Markdown:
+When grouping by epic, each epic's group header resolves to the referenced backlog item's title (its leading `EPIC:` prefix stripped); an epic id with no matching backlog item falls back to the raw id.
+
+Example — fetch roadmap as Markdown, grouped by epic:
 ```json
 {
   "domain": "roadmap",
   "projects": ["acme-corp"],
-  "format": "md"
+  "format": "md",
+  "by": "epic"
 }
 ```
 
@@ -125,4 +149,4 @@ Example:
 }
 ```
 
-> **Note:** `ouroboros roadmap show <project>` renders the roadmap as Markdown from the CLI. Use `roadmap add/update/move/done/remove` to mutate from the command line — see `ouroboros roadmap --help` for full usage.
+> **Note:** `ouroboros roadmap show <project> [--by component|epic] [--component X] [--epic <id>]` renders the roadmap as Markdown from the CLI. Use `roadmap add/update/move/reorder/done/remove` to mutate from the command line — see `ouroboros roadmap --help` for full usage.
