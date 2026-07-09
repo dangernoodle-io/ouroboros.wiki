@@ -65,13 +65,15 @@ ouroboros config list
 
 ## kb delete
 
-Remove a knowledge base document by ID.
+Remove one or more knowledge base documents by ID.
 
 ```bash
-ouroboros kb delete <id>
+ouroboros kb delete <id> [<id>...]
 ```
 
-- **id** — integer document ID
+- **id** — positive integer document ID(s); duplicates deduped
+- All-or-nothing: if any id doesn't exist, nothing is deleted
+- Multiple ids delete in a single transaction with one FTS rebuild
 
 ## export
 
