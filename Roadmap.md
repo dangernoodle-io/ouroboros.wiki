@@ -160,13 +160,13 @@ ouroboros roadmap seed <project> --backlog [--priority P0..P6] [--component X] [
 ```
 
 - **--backlog** — required, selects backlog as the source
-- **--priority** — max priority to include (e.g. `P2`); default no cap
+- **--priority** — max priority to include (e.g. `P2` includes P0-P2); default no cap. This is a cap, not the exact-match filter `ls items --priority` uses — the two commands' `--priority` flags have different semantics despite sharing a name.
 - **--component** — filter to one component
 - **--status** — `open` (default) or `done`
 - **--replace** — re-sync already-seeded items instead of skipping them
 
 Bucketing: `status=done` → Shipped; open `P0` → In flight (now); open `P1`/`P2` → Next; open `P3`+ or no priority → Parked. Each fetched item's `component`/`epic` copy onto the new roadmap item, and its backlog id becomes the item's `ticket` ref.
 
-Dedup: additive by default — a backlog id already present as a `ticket` ref on some roadmap item is skipped, so re-running is idempotent. `--replace` removes and re-adds only the items matching a fetched backlog id (re-bucketing on a changed priority/status); roadmap items with no matching backlog id (manual entries) are never touched.
+Dedup: additive by default — a backlog id already present as a `ticket` ref on some roadmap item is skipped, so re-running is idempotent. `--replace` removes and re-adds only the items matching a fetched backlog id (re-bucketing on a changed priority/status); roadmap items with no matching backlog id (manual entries) are never touched. Note `--replace` only re-syncs items matching the CURRENT `--priority`/`--component`/`--status` filter/fetch — a previously-seeded item now excluded by a narrower filter is left as-is in its old bucket, not removed.
 
 Prints a summary: `seeded <project>: added N, skipped M, replaced K`.
