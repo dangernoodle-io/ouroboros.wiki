@@ -84,6 +84,18 @@ ouroboros export [--project <name>] [--type <type>]
 - **--project / -p** — filter to a specific project
 - **--type / -t** — filter by document type (`decision`, `fact`, `note`, `relation`)
 
+## link / unlink
+
+Create or remove a cross-reference edge between an item and/or a KB document. Retrofit path — inline creation at write time is preferred (see [[Backlog]] `edges[]` and [[Knowledge-Base]] `[[Title]]` autolinks).
+
+```bash
+ouroboros link <src> <label> <dst>
+ouroboros unlink <src> <label> <dst>
+```
+
+- **src / dst** — `type:id` refs, e.g. `item:BB-9` or `kb:123`
+- **label** — `blocks`, `relates`, or `explains`
+
 ## import
 
 Import documents from a JSON file or stdin.

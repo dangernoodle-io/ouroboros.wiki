@@ -17,6 +17,8 @@ Each entry: `{type, project, title, content?, notes?, category?, tags?, metadata
 - **tags** — string array
 - **metadata** — key-value map
 
+`content` supports `[[Title]]` autolinks: each `[[...]]` reference resolves — as an item id shape (e.g. `[[BB-9]]`) against backlog items, otherwise against a same-project KB document title — and creates an `explains` edge from this document to the resolved target. An unresolved title is silently skipped (no error). Idempotent: re-writing a document drops stale autolinks and recreates current ones, so edges always reflect the latest content.
+
 ## get
 
 Retrieve entries by ID or filters. Returns summaries by default. **Requires `domain: "kb"`**.
@@ -36,6 +38,8 @@ Modes:
 - **verbose** — include notes (default false)
 
 Summary responses use date-only `updated_at` (`YYYY-MM-DD`). Fields `project_id` and `component` are omitted when empty.
+
+`ids=[]` fetch with `verbose: true` includes an `edges` array sidecar (every edge touching the document, as source or target); omitted when `verbose` is false.
 
 Example — list architecture decisions:
 ```json
