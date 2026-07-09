@@ -150,3 +150,23 @@ Example:
 ```
 
 > **Note:** `ouroboros roadmap show <project> [--by component|epic] [--component X] [--epic <id>]` renders the roadmap as Markdown from the CLI. Use `roadmap add/update/move/reorder/done/remove` to mutate from the command line — see `ouroboros roadmap --help` for full usage.
+
+## Seed (CLI-only)
+
+Bulk-populate the roadmap from filtered backlog items — the "auto-build" op. CLI-only (not an MCP `roadmap` op), per the narrow-MCP-surface rule.
+
+```
+ouroboros roadmap seed <project> --backlog [--priority P0..P6] [--component X] [--status open|done] [--replace]
+```
+
+- **--backlog** — required, selects backlog as the source
+- **--priority** — max priority to include (e.g. `P2`); default no cap
+- **--component** — filter to one component
+- **--status** — `open` (default) or `done`
+- **--replace** — re-sync already-seeded items instead of skipping them
+
+Bucketing: `status=done` → Shipped; open `P0` → In flight (now); open `P1`/`P2` → Next; open `P3`+ or no priority → Parked. Each fetched item's `component`/`epic` copy onto the new roadmap item, and its backlog id becomes the item's `ticket` ref.
+
+Dedup: additive by default — a backlog id already present as a `ticket` ref on some roadmap item is skipped, so re-running is idempotent. `--replace` removes and re-adds only the items matching a fetched backlog id (re-bucketing on a changed priority/status); roadmap items with no matching backlog id (manual entries) are never touched.
+
+Prints a summary: `seeded <project>: added N, skipped M, replaced K`.
