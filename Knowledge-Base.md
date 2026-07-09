@@ -1,23 +1,26 @@
 ## kb
 
-Create or update knowledge entries (batch). Upserts by `type+project+category+title`.
+Create or update knowledge entries (batch). Each entry: `id` present → update that document in place (partial — only provided fields change); `id` absent → upsert by `type+project+category+title`.
 
 ```
 kb(entries[])
 ```
 
-Each entry: `{type, project, title, content?, notes?, category?, tags?, metadata?}`
+Each entry: `{id?, type, project, title, content?, notes?, category?, tags?, metadata?}`
 
+- **id** — when present, addresses an existing document for an in-place partial update instead of the natural-key upsert. Use this to retitle a document without creating a duplicate under the new title (the natural key includes title, so a title change without `id` would otherwise insert a new row). Errors if the id doesn't exist; required fields (type/project/title/content) can be repointed but not blanked (an explicit empty string is rejected).
 - **type** — `decision`, `fact`, `note`, `relation`
-- **project** — project name (upsert key component)
-- **title** — concise, searchable (upsert key component)
+- **project** — project name (upsert key component when `id` absent)
+- **title** — concise, searchable (upsert key component when `id` absent)
 - **content** — body text, ≤500 chars
 - **notes** — unlimited narrative; shown only with `verbose=true`
-- **category** — grouping within a project (upsert key component)
+- **category** — grouping within a project (upsert key component when `id` absent)
 - **tags** — string array
 - **metadata** — key-value map
 
-`content` supports `[[Title]]` autolinks: each `[[...]]` reference resolves — as an item id shape (e.g. `[[BB-9]]`) against backlog items, otherwise against a same-project KB document title — and creates an `explains` edge from this document to the resolved target. An unresolved title is silently skipped (no error). Idempotent: re-writing a document drops stale autolinks and recreates current ones, so edges always reflect the latest content.
+`content` supports `[[Title]]` autolinks: each `[[...]]` reference resolves — as an item id shape (e.g. `[[BB-9]]`) against backlog items, otherwise against a same-project KB document title — and creates an `explains` edge from this document to the resolved target. An unresolved title is silently skipped (no error). Idempotent: re-writing a document drops stale autolinks and recreates current ones, so edges always reflect the latest content. On an `id`-addressed update, autolinks are only re-scanned when `content` is one of the provided fields — a title-only or notes-only update leaves existing autolinks untouched.
+
+FTS is refreshed after both the natural-key upsert path and the `id`-addressed update path, so a search immediately reflects a retitle or content change.
 
 ## get
 
