@@ -103,20 +103,22 @@ Returns: `{id, removed: true}`
 
 ## get
 
-Retrieve a roadmap by project. Returns structured JSON (default) or Markdown. **Requires `domain: "roadmap"`**.
+Retrieve a roadmap by project. Returns structured JSON (default), Markdown, or a rich HTML fragment. **Requires `domain: "roadmap"`**.
 
 ```
 get(domain="roadmap", projects?[], format?, by?, component?, epic?, verbose?)
 ```
 
 - **projects** — array with project name; `projects[0]` is required
-- **format** — `structured` (default, JSON) or `md` (Markdown render)
-- **by** — Markdown grouping axis: `component` (default) or `epic`; the other axis renders as an inline chip on each item (format=md only)
-- **component** — filter items to this component (both structured and md output)
-- **epic** — filter items to this epic backlog item id (both structured and md output); combines with `component` when both are set
+- **format** — `structured` (default, JSON), `md` (Markdown render), or `html` (self-contained HTML fragment render)
+- **by** — grouping axis: `component` (default) or `epic`; the other axis renders as an inline chip on each item (format=md|html only)
+- **component** — filter items to this component (structured, md, and html output)
+- **epic** — filter items to this epic backlog item id (structured, md, and html output); combines with `component` when both are set
 - **verbose** — include notes (default false)
 
-When grouping by epic, each epic's group header resolves to the referenced backlog item's title (its leading `EPIC:` prefix stripped); an epic id with no matching backlog item falls back to the raw id.
+When grouping by epic, each epic's group header resolves to the referenced backlog item's title (its leading `EPIC:` prefix stripped); an epic id with no matching backlog item falls back to the raw id. An epic group header additionally carries a ⛔ marker when the epic backlog item is itself the target of an incoming `blocks` edge (see [Knowledge-Base](Knowledge-Base) for edges).
+
+`format=html` renders a self-contained, dependency-free fragment (`<title>` + inline `<style>` + a `.wrap` container — no `<!doctype>`/`<html>`/`<head>`, so it's embeddable as-is) with a generic/brand-neutral theme (CSS custom properties, `prefers-color-scheme` default, `data-theme="dark"/"light"` overrides). Items render as cards grouped by lane: a title, a state badge (In flight/Next/Deferred/Parked/Dropped/Shipped), the other axis + kb/ticket as chips, a `blocked_by` ⛔ callout, and a `why`/`resume_trigger` gate on parked items.
 
 Example — fetch roadmap as Markdown, grouped by epic:
 ```json
@@ -149,7 +151,7 @@ Example:
 }
 ```
 
-> **Note:** `ouroboros roadmap show <project> [--by component|epic] [--component X] [--epic <id>]` renders the roadmap as Markdown from the CLI. Use `roadmap add/update/move/reorder/done/remove` to mutate from the command line — see `ouroboros roadmap --help` for full usage.
+> **Note:** `ouroboros roadmap show <project> [--by component|epic] [--component X] [--epic <id>]` renders the roadmap as Markdown from the CLI; add `--html` to render the HTML fragment instead, and `-o <file>` to write it wrapped in a minimal standalone `<!doctype html>` document that opens directly in a browser (without `-o`, the bare fragment prints to stdout). Use `roadmap add/update/move/reorder/done/remove` to mutate from the command line — see `ouroboros roadmap --help` for full usage.
 
 ## Seed (CLI-only)
 
