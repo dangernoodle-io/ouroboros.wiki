@@ -10,13 +10,16 @@ Modes:
 - **delete_ids=[]** — batch delete items by ID
 - **entries=[{...}]** — batch create/update; `id` present = update, absent = create
 
-Create entry fields: `{project, priority, title, description?, notes?, component?, edges?[]}`
-Update entry fields: `{id, priority?, title?, description?, notes?, status?, component?, edges?[]}`
+Create entry fields: `{project, priority, title, description?, notes?, component?, epic?, edges?[]}`
+Update entry fields: `{id, priority?, title?, description?, notes?, status?, component?, epic?, edges?[]}`
 
 - **priority** — P0 (critical/blocking) through P6 (someday/maybe)
 - **status** — `open` or `done`
 - **component** — subproject/plugin tag (e.g., `ouroboros-mcp`)
+- **epic** — epic backlog item id, single-valued; must resolve to an existing item (alias-aware) or the write errors, empty clears it. May also be `"$N"`: a back-reference to the item created/updated by `entries[N]` earlier in this same batch, so a child can reference its not-yet-created (server-assigned) epic parent, or an existing item can be re-parented onto a brand-new epic in one call. `N` must strictly precede the referencing entry's own position.
 - **edges** — `[{label, target}]`; creates an edge from the item being written to `target` (another item id). `label` is `blocks`, `relates`, or `explains`. This is the primary, inline way to record edges — link at creation time, when the reason ("filing this because X is blocked on it") is in hand. Retrofits: CLI `ouroboros link`/`ouroboros unlink` (see [[CLI]]).
+
+A batch write's `entries[]` share one transaction: any entry's failure (including a bad `epic` value) rolls back the whole call — nothing partially applied.
 
 Item IDs: auto-generated as `<project-prefix>-<seq>` (e.g., `AC-1`, `AC-2`)
 
