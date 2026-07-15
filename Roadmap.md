@@ -162,7 +162,7 @@ ouroboros roadmap seed <project> --backlog [--priority P0..P6] [--component X] [
 ```
 
 - **--backlog** — required, selects backlog as the source
-- **--priority** — max priority to include (e.g. `P2` includes P0-P2); default no cap. This is a cap, not the exact-match filter `ls items --priority` uses — the two commands' `--priority` flags have different semantics despite sharing a name.
+- **--priority** — max priority to include (e.g. `P2` includes P0-P2); default no cap. This is a cap, not the exact-match filter `backlog list --priority` uses — the two commands' `--priority` flags have different semantics despite sharing a name.
 - **--component** — filter to one component
 - **--status** — `open` (default) or `done`
 - **--replace** — re-sync already-seeded items instead of skipping them
