@@ -33,6 +33,8 @@ roadmap(op="add", project, section, title, body?, component?, epic?, why?, resum
 
 Passing a list/array for `component` or `epic` is rejected — both axes are single-valued.
 
+A roadmap caps at 500 items total across all sections (done items count). At the cap, `add`/`seed` are rejected with an actionable error — archive or remove done items (`op="remove"`) to free room. Update/move/reorder/remove/done are never blocked by the cap.
+
 Returns: `{id, section}`
 
 ### Update
