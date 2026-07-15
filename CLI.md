@@ -63,7 +63,55 @@ ouroboros config set <key> <value>
 ouroboros config list
 ```
 
-## kb delete
+## kb
+
+Manage knowledge base documents — a cobra noun group; bare `ouroboros kb` shows help. Verb subcommands:
+
+### kb write
+
+Create or update KB documents (CLI for hook integration). This is the write action — bare `kb` no longer writes (OU-334 breaking change).
+
+```bash
+ouroboros kb write --project <name> --type <type> --title <title> --content <text> [--notes <text>] [--category <cat>] [--tags <tag,...>]
+ouroboros kb write --stdin
+```
+
+- **--type** — `decision`, `fact`, `note`, `plan`, or `relation`
+- **--stdin** — read a JSON array or `{documents:[...]}` from stdin (batch mode); upserts by type+project+category+title when id is absent
+
+### kb list
+
+List/filter knowledge base documents (built on the shared `internal/query` read core; coexists with `ls kb`).
+
+```bash
+ouroboros kb list [--project <name>...] [--type <type>] [--category <cat>] [--tag <tag>...] [--since <cutoff>] [--sort created] [--limit N] [--json]
+```
+
+- **--project** — repeatable
+- **--tag** — repeatable
+- **--since** — duration (`24h`, `7d`), date, or RFC3339 cutoff; filters on `updated_at` (kb summaries carry no separate created timestamp)
+- **--sort created** — newest-first by `updated_at`; default is insertion order
+
+### kb get
+
+Fetch knowledge base documents by id.
+
+```bash
+ouroboros kb get <id> [<id>...] [--verbose] [--json]
+```
+
+- **--verbose** — include notes + edges sidecar
+- An id with no matching document is silently omitted (not an error); an id string that isn't an integer is rejected
+
+### kb search
+
+Full-text search knowledge base documents.
+
+```bash
+ouroboros kb search <text> [--project <name>] [--type <type>] [--category <cat>] [--limit N] [--json]
+```
+
+### kb delete
 
 Remove one or more knowledge base documents by ID.
 
