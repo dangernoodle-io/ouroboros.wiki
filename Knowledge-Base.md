@@ -73,6 +73,8 @@ Modes:
 
 A multi-term `query` is implicit AND (every term must match). If an AND query with 2+ terms matches zero rows, the search retries once with the terms OR-joined instead of returning a silent empty result; single-term queries never fall back. A widened row carries `relaxed: true`; omitted (falsy) on an exact match. If the OR retry also matches nothing, the result is a genuinely empty (non-relaxed) list. This AND-with-OR-fallback applies identically to `backlog` and `roadmap` search (see [[Backlog#search]], [[Roadmap#search]]) — backlog signals it via a response-text prefix instead of a per-row field, since backlog search results aren't summary objects with room for an extra field.
 
+"2+ terms"/"single-term" above means server-side FTS5 tokens, not whitespace-separated words: the query is split on every rune that isn't a letter or digit — so hyphens, underscores, and punctuation are all separators, matching unicode61's default tokenizer boundary. A caller wanting to know in advance whether fallback was even possible must tokenize the same way, not just count words. `bb_data` looks like one word but is two tokens (`bb`, `data`) and IS eligible for the OR fallback; only a true single-token query like `foo` is not. Practical consequence: for a multi-token query, `relaxed: false` (or absent) on an empty result means the AND attempt AND the OR retry both matched nothing — the search was already maximally widened, and re-querying with the same terms won't help.
+
 Example — search for decisions in a specific category:
 ```json
 {
