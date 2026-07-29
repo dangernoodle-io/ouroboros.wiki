@@ -140,7 +140,7 @@ Full-text search across roadmap documents (type=roadmap, indexed by project). **
 search(domain="roadmap", query, projects?[], limit?)
 ```
 
-- **query** — search string over item titles and bodies
+- **query** — search string over item titles and bodies; see [[Knowledge-Base#search]] for the AND-with-OR-fallback matching semantics (shared with kb/backlog search) — a widened result carries `relaxed: true` per document, same as kb.
 - **projects** — array of project names to filter
 - **limit** — default 10, max 500
 
